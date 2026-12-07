@@ -1,0 +1,38 @@
+# Build & Runtime
+target/
+bin/
+uploads/
+*.log
+
+# IDE & OS
+.metadata/
+.settings/
+.project
+.classpath
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Environment & Local Secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+src/main/resources/application-local.properties
+application-cloud-local.properties
+src/main/resources/application-cloud-local.properties
+**/application*-local.properties
+
+# Certificates, Keys & Backups
+*.pem
+*.crt
+*.key
+*.p12
+*.jks
+*.keystore
+*.sql
+*.dump
+*.bak
+*.tmp
+*.temp

@@ -1,0 +1,27 @@
+SAFECONNECT - CYBER SAFETY CHECKLIST
+======================================
+
+1. ACCOUNT & PASSWORD SECURITY
+[ ] Use a unique password (12+ characters) for every major account.
+[ ] Turn on Two-Factor Authentication (2FA) via an authenticator app or SMS.
+[ ] Never share OTPs, PINs, CVV numbers, or recovery codes with anyone.
+[ ] Review active login sessions regularly and sign out of unknown devices.
+
+2. PRIVACY & SOCIAL MEDIA SETTINGS
+[ ] Set personal social media accounts to Private where appropriate.
+[ ] Hide your phone number, email address, and home/college location from public view.
+[ ] Review tagged photos and disable automatic public tagging.
+[ ] Think before posting school/college ID cards, boarding passes, or daily routines.
+
+3. PHISHING, SCAMS & SUSPICIOUS LINKS
+[ ] Verify sender email domains and URLs before clicking links or logging in.
+[ ] Never scan unknown QR codes or approve "collect/request" links to receive money.
+[ ] Avoid downloading unverified APK files or browser extensions.
+[ ] Verify urgent money or emergency requests from friends via a separate voice call.
+
+4. IF YOU FACE ONLINE HARASSMENT OR FRAUD
+[ ] Do not panic or delete threatening messages right away.
+[ ] Take full screenshots showing usernames, profile URLs, timestamps, and messages.
+[ ] Block and report the account on the platform immediately.
+[ ] For financial cyber fraud in India, call 1930 immediately or report at https://cybercrime.gov.in.
+[ ] For emergencies in India, call 112.

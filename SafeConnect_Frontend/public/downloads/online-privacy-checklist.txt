@@ -1,0 +1,19 @@
+SAFECONNECT - ONLINE PRIVACY CHECKLIST
+========================================
+
+1. MINIMIZE YOUR DIGITAL FOOTPRINT
+[ ] Search your own name and phone number online to see what is publicly visible.
+[ ] Delete or deactivate old unused accounts that still hold your personal data.
+[ ] Remove personal address, birthdate, and family details from public bios.
+
+2. DEVICE & BROWSER HYGIENE
+[ ] Keep your phone OS, browser, and apps updated with security patches.
+[ ] Audit app permissions (Camera, Microphone, Location, Contacts) and disable unnecessary access.
+[ ] Use screen locks (PIN/biometric) and turn on "Find My Device" for theft protection.
+[ ] Avoid logging into banking or sensitive accounts over open public Wi-Fi without a trusted connection.
+
+3. PROTECTING PHOTOS, DOCUMENTS & IDENTITY
+[ ] Check cloud backup sharing permissions (Google Drive, iCloud, OneDrive) so private folders are restricted.
+[ ] Watermark or blur sensitive ID numbers when sharing documents only where legally required.
+[ ] Be cautious with unknown video calls or unsolicited screen-sharing requests.
+[ ] Report non-consensual sharing of private images immediately on the platform and at https://cybercrime.gov.in.
