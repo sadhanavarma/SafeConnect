@@ -18,7 +18,9 @@ import com.safeconnect.service.HelplineService;
 import com.safeconnect.service.LearningModuleService;
 import com.safeconnect.service.QuickGuideService;
 import com.safeconnect.service.SafetyTopicService;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -35,6 +37,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class ContentDataSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(ContentDataSeeder.class);
+    private static final String SEED_DOWNLOAD_CLASSPATH_DIR = "seed-downloads/";
+    private static final Set<String> BUNDLED_SEED_FILES = Set.of(
+        "seed_cyber-safety-checklist.txt",
+        "seed_personal-safety-guide.txt",
+        "seed_online-privacy-checklist.txt"
+    );
 
     private final SafetyTopicRepository topicRepository;
     private final SafetyTopicService topicService;
@@ -99,6 +107,11 @@ public class ContentDataSeeder implements ApplicationRunner {
         if (downloadRepository.count() == 0) {
             seedDownloadableResources();
             log.info("Seeded 3 default downloadable safety resources.");
+        } else {
+            int restored = restoreMissingSeedDownloadFiles();
+            if (restored > 0) {
+                log.info("Restored {} missing seeded downloadable resource file(s) from classpath.", restored);
+            }
         }
         if (helplineRepository.count() == 0) {
             seedVerifiedHelplines();
@@ -1196,6 +1209,37 @@ public class ContentDataSeeder implements ApplicationRunner {
         );
     }
 
+    /**
+     * Ensures bundled seed checklist files exist in the active upload directory whenever
+     * downloadable_resources rows already exist (e.g. ephemeral container restarts on Render).
+     */
+    private int restoreMissingSeedDownloadFiles() {
+        Set<String> candidateStoredNames = new LinkedHashSet<>();
+        List<DownloadableResource> existingRecords = downloadRepository.findAllByOrderByIdAsc();
+        if (existingRecords.isEmpty()) {
+            candidateStoredNames.addAll(BUNDLED_SEED_FILES);
+        } else {
+            for (DownloadableResource record : existingRecords) {
+                String storedName = record.getStoredFileName();
+                if (storedName != null && BUNDLED_SEED_FILES.contains(storedName)) {
+                    candidateStoredNames.add(storedName);
+                }
+            }
+        }
+
+        int restoredCount = 0;
+        for (String storedName : candidateStoredNames) {
+            boolean restored = fileStorageService.restoreFromClasspathIfMissing(
+                storedName,
+                SEED_DOWNLOAD_CLASSPATH_DIR + storedName
+            );
+            if (restored) {
+                restoredCount++;
+            }
+        }
+        return restoredCount;
+    }
+
     private void saveSeedDownload(
         String title,
         String description,
@@ -1203,6 +1247,13 @@ public class ContentDataSeeder implements ApplicationRunner {
         String formatLabel,
         String content
     ) {
+        String storedFileName = "seed_" + fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
+        if (BUNDLED_SEED_FILES.contains(storedFileName)) {
+            fileStorageService.restoreFromClasspathIfMissing(
+                storedFileName,
+                SEED_DOWNLOAD_CLASSPATH_DIR + storedFileName
+            );
+        }
         FileStorageService.StoredFileMeta meta = fileStorageService.storeSeedTextFile(fileName, content);
         DownloadableResource entity = new DownloadableResource();
         entity.setTitle(title);

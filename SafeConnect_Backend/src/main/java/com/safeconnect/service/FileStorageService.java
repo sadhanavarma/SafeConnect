@@ -4,7 +4,9 @@ import com.safeconnect.exception.BadRequestException;
 import com.safeconnect.exception.ResourceNotFoundException;
 import jakarta.annotation.PostConstruct;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -13,6 +15,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
@@ -92,16 +95,55 @@ public class FileStorageService {
         try {
             Path target = uploadRoot.resolve(storedFileName).normalize();
             byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
-            Files.write(target, bytes);
+            if (!Files.exists(target)) {
+                Files.createDirectories(uploadRoot);
+                Files.write(target, bytes);
+            }
+            long sizeBytes = Files.exists(target) ? Files.size(target) : bytes.length;
             return new StoredFileMeta(
                 fileName,
                 storedFileName,
                 "text/plain; charset=utf-8",
-                bytes.length,
+                sizeBytes,
                 "TXT Guide"
             );
         } catch (IOException ex) {
             throw new IllegalStateException("Failed to create seed resource file: " + fileName, ex);
+        }
+    }
+
+    /**
+     * Restores a bundled seed file from the classpath into the upload directory only if missing on disk.
+     * Existing files are left untouched so custom or previously generated files are never overwritten.
+     */
+    public boolean restoreFromClasspathIfMissing(String storedFileName, String classpathLocation) {
+        if (storedFileName == null || storedFileName.isBlank()
+            || classpathLocation == null || classpathLocation.isBlank()) {
+            return false;
+        }
+        String cleanName = StringUtils.cleanPath(storedFileName.trim());
+        if (cleanName.contains("..") || cleanName.contains("/") || cleanName.contains("\\")) {
+            throw new BadRequestException("Invalid file name.");
+        }
+        Path target = uploadRoot.resolve(cleanName).normalize();
+        if (!target.startsWith(uploadRoot)) {
+            throw new BadRequestException("Invalid storage path.");
+        }
+        if (Files.exists(target)) {
+            return false;
+        }
+        ClassPathResource resource = new ClassPathResource(classpathLocation);
+        if (!resource.exists()) {
+            throw new IllegalStateException("Bundled seed resource not found on classpath: " + classpathLocation);
+        }
+        try (InputStream in = resource.getInputStream()) {
+            Files.createDirectories(uploadRoot);
+            Files.copy(in, target);
+            return true;
+        } catch (FileAlreadyExistsException ignored) {
+            return false;
+        } catch (IOException ex) {
+            throw new IllegalStateException("Failed to restore bundled seed file: " + cleanName, ex);
         }
     }
 
