@@ -14,6 +14,7 @@ import com.safeconnect.service.LearningModuleService;
 import com.safeconnect.service.NgoService;
 import com.safeconnect.service.QuickGuideService;
 import com.safeconnect.service.SafetyTopicService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -27,6 +28,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/public")
+@Tag(
+    name = "Public Safety Resources",
+    description = "Public endpoints for safety topics, learning modules, quick guides, articles, downloads, helplines, and NGOs"
+)
 public class PublicContentController {
 
     private final SafetyTopicService topicService;

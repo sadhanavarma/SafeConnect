@@ -1,5 +1,6 @@
 package com.safeconnect.controller;
 
+import com.safeconnect.config.OpenApiConfig;
 import com.safeconnect.dto.AdminUserDto;
 import com.safeconnect.dto.CommunityCommentDto;
 import com.safeconnect.dto.CommunityGuidelineDto;
@@ -9,6 +10,8 @@ import com.safeconnect.dto.MessageResponse;
 import com.safeconnect.entity.CommunityEntryType;
 import com.safeconnect.service.AdminUserService;
 import com.safeconnect.service.CommunityModerationService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +33,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/admin")
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(
+    name = "Admin User & Community Moderation",
+    description = "Protected admin-only endpoints for user blocking, SakhiCircle moderation, reports, and guidelines (ADMIN Bearer JWT)"
+)
+@SecurityRequirement(name = OpenApiConfig.BEARER_SCHEME_NAME)
 public class AdminManagementController {
 
     private final AdminUserService adminUserService;

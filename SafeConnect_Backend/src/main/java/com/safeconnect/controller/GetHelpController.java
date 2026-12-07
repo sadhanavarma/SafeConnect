@@ -3,6 +3,7 @@ package com.safeconnect.controller;
 import com.safeconnect.dto.HelpProblemDto;
 import com.safeconnect.dto.OfficialPortalDto;
 import com.safeconnect.service.GetHelpService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/public")
+@Tag(
+    name = "Public Get Help Directory",
+    description = "Public endpoints for verified official government portals and problem guidance"
+)
 public class GetHelpController {
 
     private final GetHelpService getHelpService;

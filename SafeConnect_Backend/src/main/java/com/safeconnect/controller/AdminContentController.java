@@ -1,5 +1,6 @@
 package com.safeconnect.controller;
 
+import com.safeconnect.config.OpenApiConfig;
 import com.safeconnect.dto.AdminOverviewDto;
 import com.safeconnect.dto.AwarenessArticleDto;
 import com.safeconnect.dto.DownloadResourceDto;
@@ -17,6 +18,8 @@ import com.safeconnect.service.LearningModuleService;
 import com.safeconnect.service.NgoService;
 import com.safeconnect.service.QuickGuideService;
 import com.safeconnect.service.SafetyTopicService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +44,11 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/admin")
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(
+    name = "Admin Safety Content Management",
+    description = "Protected admin-only endpoints for overview metrics and CRUD management of safety content, helplines, and NGOs (ADMIN Bearer JWT)"
+)
+@SecurityRequirement(name = OpenApiConfig.BEARER_SCHEME_NAME)
 public class AdminContentController {
 
     private final AdminOverviewService overviewService;

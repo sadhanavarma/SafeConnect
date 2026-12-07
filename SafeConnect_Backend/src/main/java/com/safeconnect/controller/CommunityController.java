@@ -1,5 +1,6 @@
 package com.safeconnect.controller;
 
+import com.safeconnect.config.OpenApiConfig;
 import com.safeconnect.dto.CommunityCommentDto;
 import com.safeconnect.dto.CommunityCommentRequest;
 import com.safeconnect.dto.CommunityGuidelineDto;
@@ -12,6 +13,8 @@ import com.safeconnect.dto.CommunityProfileUpdateRequest;
 import com.safeconnect.dto.MessageResponse;
 import com.safeconnect.entity.CommunityEntryType;
 import com.safeconnect.service.CommunityModerationService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +34,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/community")
+@Tag(
+    name = "SakhiCircle Community",
+    description = "Protected community endpoints requiring USER or ADMIN Bearer JWT"
+)
+@SecurityRequirement(name = OpenApiConfig.BEARER_SCHEME_NAME)
 public class CommunityController {
 
     private final CommunityModerationService communityService;
