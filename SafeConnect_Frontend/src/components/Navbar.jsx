@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   BookOpen,
   HelpCircle,
@@ -7,6 +7,7 @@ import {
   Info,
   LifeBuoy,
   LogIn,
+  LogOut,
   Menu,
   MessageCircleHeart,
   ShieldCheck,
@@ -29,9 +30,29 @@ const NAV_ITEMS = [
 function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
-  const { authSession } = useAppContext()
+  const navigate = useNavigate()
+  const { authSession, logoutSession } = useAppContext()
 
   const isAuthenticated = Boolean(authSession?.token)
+  const isAdmin = authSession?.role === 'ADMIN'
+  const displayName =
+    authSession?.user?.name?.trim() ||
+    authSession?.user?.email?.split('@')[0] ||
+    (isAdmin ? 'Admin' : 'Member')
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || 'U'
+  const accountTo = isAdmin ? '/admin' : '/sakhicircle/profile'
+
+  const handleLogout = () => {
+    setMobileOpen(false)
+    logoutSession()
+    navigate('/login', { replace: true })
+  }
 
   const handleHashClick = (e, hashPath) => {
     setMobileOpen(false)
@@ -110,20 +131,53 @@ function Navbar() {
           {/* Right Auth Actions & Mobile Toggle */}
           <div className="flex items-center gap-2 shrink-0">
             <div className="hidden sm:flex items-center gap-2 shrink-0">
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold text-purple-800 border border-lavender-300 bg-white hover:bg-lavender-50 transition-colors whitespace-nowrap"
-              >
-                <LogIn className="h-3.5 w-3.5 shrink-0" />
-                <span>Login</span>
-              </Link>
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold text-white bg-gradient-to-r from-purple-700 to-purple-600 hover:from-purple-800 hover:to-purple-700 shadow-sm transition-all whitespace-nowrap"
-              >
-                <UserPlus className="h-3.5 w-3.5 shrink-0" />
-                <span>Register</span>
-              </Link>
+              {isAuthenticated ? (
+                <>
+                  <Link
+                    to={accountTo}
+                    aria-label={isAdmin ? 'Open Admin Dashboard' : 'Open My Profile'}
+                    className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-lavender-300 bg-lavender-50/70 hover:bg-lavender-100 text-purple-900 transition-colors whitespace-nowrap"
+                  >
+                    <span className="h-6 w-6 rounded-full bg-gradient-to-br from-purple-700 to-purple-500 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                      {initials}
+                    </span>
+                    <span className="text-[13px] font-semibold max-w-[120px] truncate">
+                      {displayName}
+                    </span>
+                    {isAdmin && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-purple-700 text-white text-[10px] font-bold uppercase tracking-wide">
+                        Admin
+                      </span>
+                    )}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    aria-label="Sign out"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-semibold text-red-700 border border-red-200 bg-red-50/60 hover:bg-red-600 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <LogOut className="h-3.5 w-3.5 shrink-0" />
+                    <span>Logout</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold text-purple-800 border border-lavender-300 bg-white hover:bg-lavender-50 transition-colors whitespace-nowrap"
+                  >
+                    <LogIn className="h-3.5 w-3.5 shrink-0" />
+                    <span>Login</span>
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold text-white bg-gradient-to-r from-purple-700 to-purple-600 hover:from-purple-800 hover:to-purple-700 shadow-sm transition-all whitespace-nowrap"
+                  >
+                    <UserPlus className="h-3.5 w-3.5 shrink-0" />
+                    <span>Register</span>
+                  </Link>
+                </>
+              )}
             </div>
 
             <button
@@ -186,22 +240,48 @@ function Navbar() {
             </div>
 
             <div className="sm:hidden pt-2 flex items-center gap-2.5">
-              <Link
-                to="/login"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-purple-800 border border-lavender-300 bg-white"
-              >
-                <LogIn className="h-4 w-4" />
-                <span>Login</span>
-              </Link>
-              <Link
-                to="/register"
-                onClick={() => setMobileOpen(false)}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-700 to-purple-600"
-              >
-                <UserPlus className="h-4 w-4" />
-                <span>Register</span>
-              </Link>
+              {isAuthenticated ? (
+                <>
+                  <Link
+                    to={accountTo}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-purple-900 border border-lavender-300 bg-lavender-50/80 min-w-0"
+                  >
+                    <span className="h-6 w-6 rounded-full bg-purple-700 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                      {initials}
+                    </span>
+                    <span className="truncate">{isAdmin ? 'Admin Console' : displayName}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    aria-label="Sign out mobile"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-red-700 border border-red-200 bg-red-50/70 hover:bg-red-600 hover:text-white cursor-pointer shrink-0"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    <span>Logout</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-purple-800 border border-lavender-300 bg-white"
+                  >
+                    <LogIn className="h-4 w-4" />
+                    <span>Login</span>
+                  </Link>
+                  <Link
+                    to="/register"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-700 to-purple-600"
+                  >
+                    <UserPlus className="h-4 w-4" />
+                    <span>Register</span>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}
