@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
+  AtSign,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -14,20 +15,23 @@ import {
 } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
 import Footer from '../components/Footer.jsx'
-import { registerUserAccount } from '../services/authService.js'
+import { checkUsernameAvailability, registerUserAccount } from '../services/authService.js'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const USERNAME_REGEX = /^[a-zA-Z0-9][a-zA-Z0-9._]{1,28}[a-zA-Z0-9]$/
 
 function RegisterPage() {
   const navigate = useNavigate()
 
   const [fullName, setFullName] = useState('')
+  const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
+  const [usernameStatus, setUsernameStatus] = useState({ state: 'idle', message: '' })
   const [submitError, setSubmitError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -42,6 +46,45 @@ function RegisterPage() {
     }
   }
 
+  const validateUsernameValue = (raw) => {
+    const trimmed = raw.trim()
+    if (!trimmed) {
+      return 'Please choose a username.'
+    }
+    if (trimmed.length < 3 || trimmed.length > 30) {
+      return 'Username must be between 3 and 30 characters.'
+    }
+    if (!USERNAME_REGEX.test(trimmed)) {
+      return 'Use only letters, numbers, dots, or underscores, starting and ending with a letter or number.'
+    }
+    return ''
+  }
+
+  const verifyUsernameAvailability = async (rawValue) => {
+    const formatError = validateUsernameValue(rawValue)
+    if (formatError) {
+      setUsernameStatus({ state: 'idle', message: '' })
+      return true
+    }
+
+    setUsernameStatus({ state: 'checking', message: 'Checking username availability...' })
+    try {
+      const result = await checkUsernameAvailability(rawValue)
+      if (!result.available) {
+        const msg = result.message || 'This username is already taken. Please choose another.'
+        setUsernameStatus({ state: 'taken', message: msg })
+        setFieldErrors((prev) => ({ ...prev, username: msg }))
+        return false
+      }
+      setUsernameStatus({ state: 'available', message: result.message || 'Username is available.' })
+      clearFieldError('username')
+      return true
+    } catch {
+      setUsernameStatus({ state: 'idle', message: '' })
+      return true
+    }
+  }
+
   const validateForm = () => {
     const errors = {}
     const trimmedName = fullName.trim()
@@ -51,6 +94,13 @@ function RegisterPage() {
       errors.fullName = 'Please enter your full name.'
     } else if (trimmedName.length < 2) {
       errors.fullName = 'Full name must be at least 2 characters.'
+    }
+
+    const usernameError = validateUsernameValue(username)
+    if (usernameError) {
+      errors.username = usernameError
+    } else if (usernameStatus.state === 'taken') {
+      errors.username = usernameStatus.message || 'This username is already taken. Please choose another.'
     }
 
     if (!trimmedEmail) {
@@ -86,7 +136,12 @@ function RegisterPage() {
 
     setIsLoading(true)
     try {
-      const result = await registerUserAccount({ fullName, email, password })
+      const isAvailable = await verifyUsernameAvailability(username)
+      if (!isAvailable) {
+        return
+      }
+
+      const result = await registerUserAccount({ fullName, username, email, password })
       setSuccessMessage(result.message)
       setPassword('')
       setConfirmPassword('')
@@ -95,7 +150,14 @@ function RegisterPage() {
         navigate('/login', { replace: true })
       }, 1500)
     } catch (error) {
-      setSubmitError(error.message || 'Unable to create account. Please try again.')
+      const msg = error.message || 'Unable to create account. Please try again.'
+      setSubmitError(msg)
+      if (/username/i.test(msg)) {
+        setFieldErrors((prev) => ({ ...prev, username: msg }))
+        setUsernameStatus({ state: 'taken', message: msg })
+      } else if (/email/i.test(msg)) {
+        setFieldErrors((prev) => ({ ...prev, email: msg }))
+      }
     } finally {
       setIsLoading(false)
     }
@@ -190,6 +252,51 @@ function RegisterPage() {
               </div>
               {fieldErrors.fullName && (
                 <p className="mt-1 text-xs text-red-600">{fieldErrors.fullName}</p>
+              )}
+            </div>
+
+            {/* Username */}
+            <div>
+              <label
+                htmlFor="register-username"
+                className="block text-xs sm:text-sm font-semibold text-navy-800 mb-1.5"
+              >
+                Username
+              </label>
+              <div className="relative">
+                <AtSign className="h-4 w-4 text-purple-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="register-username"
+                  type="text"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => {
+                    setUsername(e.target.value)
+                    setUsernameStatus({ state: 'idle', message: '' })
+                    clearFieldError('username')
+                  }}
+                  onBlur={() => verifyUsernameAvailability(username)}
+                  placeholder="Choose a unique username (e.g. aanya_12)"
+                  aria-invalid={Boolean(fieldErrors.username)}
+                  className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm text-navy-900 bg-lavender-50/40 focus:bg-white focus:outline-none focus:ring-2 transition-all ${
+                    fieldErrors.username
+                      ? 'border-red-400 focus:ring-red-200'
+                      : usernameStatus.state === 'available'
+                        ? 'border-emerald-400 focus:ring-emerald-200'
+                        : 'border-lavender-200 focus:border-purple-500 focus:ring-purple-200'
+                  }`}
+                />
+              </div>
+              {fieldErrors.username ? (
+                <p className="mt-1 text-xs text-red-600">{fieldErrors.username}</p>
+              ) : usernameStatus.state === 'checking' ? (
+                <p className="mt-1 text-xs text-navy-600">{usernameStatus.message}</p>
+              ) : usernameStatus.state === 'available' ? (
+                <p className="mt-1 text-xs text-emerald-700">{usernameStatus.message}</p>
+              ) : (
+                <p className="mt-1 text-[11px] text-navy-500">
+                  3–30 characters using letters, numbers, dots, or underscores.
+                </p>
               )}
             </div>
 

@@ -43,6 +43,7 @@ public class JwtService {
         return Jwts.builder()
             .subject(user.getEmail())
             .claim("userId", user.getId())
+            .claim("username", user.getUsername())
             .claim("role", user.getRole().name())
             .issuedAt(now)
             .expiration(expiry)
@@ -52,6 +53,10 @@ public class JwtService {
 
     public String extractEmail(String token) {
         return parseClaims(token).getSubject();
+    }
+
+    public String extractUsername(String token) {
+        return parseClaims(token).get("username", String.class);
     }
 
     public String extractRole(String token) {

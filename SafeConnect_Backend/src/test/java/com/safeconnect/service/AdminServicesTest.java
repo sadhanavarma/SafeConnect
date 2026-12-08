@@ -109,6 +109,7 @@ class AdminServicesTest {
         User member = new User();
         member.setId(5L);
         member.setFullName("Riya");
+        member.setUsername("member_5");
         member.setEmail("riya@example.com");
         member.setRole(Role.USER);
         member.setBlocked(false);
@@ -116,13 +117,15 @@ class AdminServicesTest {
         User admin = new User();
         admin.setId(1L);
         admin.setFullName("Admin");
+        admin.setUsername("admin");
         admin.setEmail("admin@safeconnect.local");
         admin.setRole(Role.ADMIN);
 
-        when(userRepository.findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrderByCreatedAtDesc("riya", "riya"))
+        when(userRepository.findByFullNameContainingIgnoreCaseOrUsernameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrderByCreatedAtDesc("riya", "riya", "riya"))
             .thenReturn(List.of(member));
         List<AdminUserDto> searched = userService.listUsers("  riya ");
         assertThat(searched).hasSize(1);
+        assertThat(searched.get(0).getUsername()).isEqualTo("member_5");
         assertThat(searched.get(0).getEmail()).isEqualTo("riya@example.com");
 
         when(userRepository.findById(5L)).thenReturn(Optional.of(member));

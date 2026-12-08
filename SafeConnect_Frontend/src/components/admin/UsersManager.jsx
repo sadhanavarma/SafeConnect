@@ -81,7 +81,7 @@ function UsersManager({ token }) {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name or email..."
+              placeholder="Search name, username, or email..."
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-lavender-50/40 border border-lavender-200 text-sm focus:outline-none focus:border-purple-500"
             />
           </div>
@@ -121,7 +121,14 @@ function UsersManager({ token }) {
                   return (
                     <tr key={user.id} className="hover:bg-lavender-50/40 transition-colors">
                       <td className="py-3.5 px-5">
-                        <p className="font-bold text-navy-900">{user.fullName}</p>
+                        <p className="font-bold text-navy-900">
+                          {user.fullName}
+                          {user.username && (
+                            <span className="ml-2 text-xs font-semibold text-purple-700">
+                              @{user.username}
+                            </span>
+                          )}
+                        </p>
                         <p className="text-xs text-navy-600">{user.email}</p>
                       </td>
                       <td className="py-3.5 px-4">

@@ -60,7 +60,7 @@ public class GlobalExceptionHandler {
             .body(new ApiErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage(), null));
     }
 
-    @ExceptionHandler({DuplicateEmailException.class, DuplicateSlugException.class})
+    @ExceptionHandler({DuplicateEmailException.class, DuplicateUsernameException.class, DuplicateSlugException.class})
     public ResponseEntity<ApiErrorResponse> handleConflict(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
             .body(new ApiErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage(), null));

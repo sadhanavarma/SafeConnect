@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
+  AtSign,
   Eye,
   EyeOff,
   Loader2,
   Lock,
   LogIn,
-  Mail,
   ShieldCheck,
 } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
@@ -15,14 +15,12 @@ import Footer from '../components/Footer.jsx'
 import { loginWithCredentials } from '../services/authService.js'
 import { useAppContext } from '../context/AppContext.jsx'
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
 function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { loginSession, authNotice, clearAuthNotice } = useAppContext()
 
-  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
@@ -42,12 +40,12 @@ function LoginPage() {
 
   const validateForm = () => {
     const errors = {}
-    const trimmedEmail = email.trim()
+    const trimmedUsername = username.trim()
 
-    if (!trimmedEmail) {
-      errors.email = 'Please enter your email address.'
-    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-      errors.email = 'Please enter a valid email address.'
+    if (!trimmedUsername) {
+      errors.username = 'Please enter your username.'
+    } else if (trimmedUsername.length < 3) {
+      errors.username = 'Username must be at least 3 characters.'
     }
 
     if (!password) {
@@ -71,7 +69,7 @@ function LoginPage() {
 
     setIsLoading(true)
     try {
-      const session = await loginWithCredentials({ email, password })
+      const session = await loginWithCredentials({ username, password })
       loginSession(session)
 
       if (session.role === 'ADMIN') {
@@ -134,38 +132,38 @@ function LoginPage() {
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-            {/* Email Address */}
+            {/* Username */}
             <div>
               <label
-                htmlFor="login-email"
+                htmlFor="login-username"
                 className="block text-xs sm:text-sm font-semibold text-navy-800 mb-1.5"
               >
-                Email Address
+                Username
               </label>
               <div className="relative">
-                <Mail className="h-4 w-4 text-purple-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <AtSign className="h-4 w-4 text-purple-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
-                  id="login-email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
+                  id="login-username"
+                  type="text"
+                  autoComplete="username"
+                  value={username}
                   onChange={(e) => {
-                    setEmail(e.target.value)
-                    if (fieldErrors.email) {
-                      setFieldErrors((prev) => ({ ...prev, email: '' }))
+                    setUsername(e.target.value)
+                    if (fieldErrors.username) {
+                      setFieldErrors((prev) => ({ ...prev, username: '' }))
                     }
                   }}
-                  placeholder="Enter your email address"
-                  aria-invalid={Boolean(fieldErrors.email)}
+                  placeholder="Enter your username"
+                  aria-invalid={Boolean(fieldErrors.username)}
                   className={`w-full pl-10 pr-4 py-2.5 rounded-xl border text-sm text-navy-900 bg-lavender-50/40 focus:bg-white focus:outline-none focus:ring-2 transition-all ${
-                    fieldErrors.email
+                    fieldErrors.username
                       ? 'border-red-400 focus:ring-red-200'
                       : 'border-lavender-200 focus:border-purple-500 focus:ring-purple-200'
                   }`}
                 />
               </div>
-              {fieldErrors.email && (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>
+              {fieldErrors.username && (
+                <p className="mt-1 text-xs text-red-600">{fieldErrors.username}</p>
               )}
             </div>
 

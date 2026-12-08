@@ -157,7 +157,7 @@ export const AUTH_REQUIRED_ITEMS = [
 
 export const REGISTRATION_STEPS = [
   'Click Register.',
-  'Enter Full Name.',
+  'Enter Full Name & Username.',
   'Enter Email Address.',
   'Create Password.',
   'Confirm Password.',
@@ -166,7 +166,7 @@ export const REGISTRATION_STEPS = [
 
 export const LOGIN_STEPS = [
   'Click Login.',
-  'Enter registered email address.',
+  'Enter registered username.',
   'Enter password.',
   'Access your account.',
 ]
@@ -195,7 +195,7 @@ export const HOW_IT_WORKS_FAQS = [
   {
     question: 'How do I join SakhiCircle?',
     answer:
-      'Click Register in the top bar, enter your Full Name, Email Address, Password, and Confirm Password to create a standard account, then log in via the Login page to access SakhiCircle.',
+      'Click Register in the top bar, enter your Full Name, Username, Email Address, Password, and Confirm Password to create a standard account, then log in with your username via the Login page to access SakhiCircle.',
   },
   {
     question: 'Can I post anonymously in SakhiCircle?',

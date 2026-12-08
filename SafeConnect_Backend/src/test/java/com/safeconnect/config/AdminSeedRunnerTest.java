@@ -36,6 +36,7 @@ class AdminSeedRunnerTest {
         props.setName("SafeConnect Admin");
 
         when(userRepository.existsByEmailIgnoreCase("admin@safeconnect.local")).thenReturn(false);
+        when(userRepository.existsByUsernameIgnoreCase("admin")).thenReturn(false);
 
         AdminSeedRunner runner = new AdminSeedRunner(userRepository, passwordEncoder, props);
         runner.run(null);
@@ -44,6 +45,7 @@ class AdminSeedRunnerTest {
         verify(userRepository).save(captor.capture());
 
         User saved = captor.getValue();
+        assertEquals("admin", saved.getUsername());
         assertEquals("admin@safeconnect.local", saved.getEmail());
         assertEquals(Role.ADMIN, saved.getRole());
         assertFalse(saved.isBlocked());

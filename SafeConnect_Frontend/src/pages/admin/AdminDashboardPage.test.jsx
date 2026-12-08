@@ -265,7 +265,7 @@ describe('Module 7 - Admin Dashboard UI, Managers & adminService', () => {
     expect(screen.getByText('Protected Admin')).toBeInTheDocument()
     expect(screen.getByText(/passwords are never exposed/i)).toBeInTheDocument()
 
-    fireEvent.change(screen.getByPlaceholderText(/search name or email/i), {
+    fireEvent.change(screen.getByPlaceholderText(/search name, username, or email/i), {
       target: { value: 'riya' },
     })
     await act(async () => {

@@ -21,11 +21,13 @@ public class AdminUserService {
 
     @Transactional(readOnly = true)
     public List<AdminUserDto> listUsers(String search) {
-        List<User> users = (search == null || search.isBlank())
+        String trimmed = search == null ? "" : search.trim();
+        List<User> users = trimmed.isEmpty()
             ? userRepository.findAllByOrderByCreatedAtDesc()
-            : userRepository.findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrderByCreatedAtDesc(
-                search.trim(),
-                search.trim()
+            : userRepository.findByFullNameContainingIgnoreCaseOrUsernameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrderByCreatedAtDesc(
+                trimmed,
+                trimmed,
+                trimmed
             );
 
         return users.stream()
@@ -53,6 +55,7 @@ public class AdminUserService {
         return new AdminUserDto(
             user.getId(),
             user.getFullName(),
+            user.getUsername(),
             user.getEmail(),
             user.getRole().name(),
             user.isBlocked(),

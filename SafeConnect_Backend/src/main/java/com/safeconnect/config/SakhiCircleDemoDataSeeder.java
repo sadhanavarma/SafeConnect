@@ -364,6 +364,7 @@ public class SakhiCircleDemoDataSeeder implements ApplicationRunner {
         }
         User u = new User();
         u.setFullName(fullName);
+        u.setUsername(resolveDemoUsername(fullName));
         u.setEmail(email);
         u.setPasswordHash(passwordEncoder.encode(demoPassword));
         u.setRole(Role.USER);
@@ -371,6 +372,26 @@ public class SakhiCircleDemoDataSeeder implements ApplicationRunner {
         u.setProfileBio(bio);
         u.setCreatedAt(LocalDateTime.now().minusDays(daysAgo));
         return userRepository.save(u);
+    }
+
+    private String resolveDemoUsername(String fullName) {
+        String base = fullName == null
+            ? "sakhi_member"
+            : fullName.trim().toLowerCase().replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
+        if (base.length() < 3) {
+            base = "sakhi_member";
+        }
+        if (base.length() > 24) {
+            base = base.substring(0, 24).replaceAll("_+$", "");
+        }
+        if (!userRepository.existsByUsernameIgnoreCase(base)) {
+            return base;
+        }
+        int suffix = 2;
+        while (userRepository.existsByUsernameIgnoreCase(base + "_" + suffix)) {
+            suffix++;
+        }
+        return base + "_" + suffix;
     }
 
     private CommunityMessage saveEntry(

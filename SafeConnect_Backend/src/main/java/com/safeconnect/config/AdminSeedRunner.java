@@ -71,12 +71,24 @@ public class AdminSeedRunner implements ApplicationRunner {
 
         User admin = new User();
         admin.setFullName(configuredName.trim());
+        admin.setUsername(resolveSeedAdminUsername());
         admin.setEmail(normalizedEmail);
         admin.setPasswordHash(passwordEncoder.encode(configuredPassword));
         admin.setRole(Role.ADMIN);
         admin.setBlocked(false);
         userRepository.save(admin);
         log.info("Seeded configured ADMIN account for {}", normalizedEmail);
+    }
+
+    private String resolveSeedAdminUsername() {
+        if (!userRepository.existsByUsernameIgnoreCase("admin")) {
+            return "admin";
+        }
+        int suffix = 2;
+        while (userRepository.existsByUsernameIgnoreCase("admin_" + suffix)) {
+            suffix++;
+        }
+        return "admin_" + suffix;
     }
 
     private String firstNonBlank(String... values) {

@@ -12,14 +12,17 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Entity
 @Table(
     name = "users",
     uniqueConstraints = {
-        @UniqueConstraint(name = "uk_users_email", columnNames = "email")
+        @UniqueConstraint(name = "uk_users_email", columnNames = "email"),
+        @UniqueConstraint(name = "uk_users_username", columnNames = "username")
     }
 )
 public class User {
@@ -32,6 +35,12 @@ public class User {
     @Size(min = 2, max = 120)
     @Column(name = "full_name", nullable = false, length = 120)
     private String fullName;
+
+    @NotBlank
+    @Size(min = 3, max = 30)
+    @Pattern(regexp = "^[a-z0-9][a-z0-9._]{1,28}[a-z0-9]$")
+    @Column(name = "username", nullable = false, unique = true, length = 50)
+    private String username;
 
     @NotBlank
     @Email
@@ -66,7 +75,10 @@ public class User {
             this.role = Role.USER;
         }
         if (this.email != null) {
-            this.email = this.email.trim().toLowerCase();
+            this.email = this.email.trim().toLowerCase(Locale.ROOT);
+        }
+        if (this.username != null) {
+            this.username = this.username.trim().toLowerCase(Locale.ROOT);
         }
     }
 
@@ -84,6 +96,14 @@ public class User {
 
     public void setFullName(String fullName) {
         this.fullName = fullName;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username != null ? username.trim().toLowerCase(Locale.ROOT) : null;
     }
 
     public String getEmail() {
